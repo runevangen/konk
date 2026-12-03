@@ -1072,6 +1072,13 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name + '.p
     assert.strictEqual(await page.getByTestId('skjerm-kode').textContent(), 'ABCD')
     await page.locator('[data-testid="skjerm-qr"] svg').waitFor()
     assert.strictEqual(await page.getByTestId('skjerm-spillere').locator('li').count(), 2)
+    await page.getByTestId('skjul-kode').click()
+    await page.getByTestId('skjerm-kode-skjult').waitFor()
+    assert.strictEqual(await page.getByTestId('skjerm-kode').count(), 0)
+    assert.strictEqual(await page.locator('[data-testid="skjerm-qr"]').count(), 0)
+    assert.strictEqual(await page.getByTestId('skjerm-spillere').locator('li').count(), 2, 'spillerne står fortsatt')
+    await page.getByTestId('vis-kode').click()
+    await page.getByTestId('skjerm-kode').waitFor()
     await shot(page, '35-skjerm-lobby'); assert.ok((await page.evaluate(() => document.documentElement.scrollHeight)) <= 722, 'storskjermen må passe på 1280x720 uten rulling: 35-skjerm-lobby')
     state.qz.state = { ...base, status: 'playing', players: pl, nr: 0, phase: 'countdown', left_ms: 9000 }
     await page.getByTestId('quiz-nedtelling').waitFor({ timeout: 5000 })
@@ -1582,7 +1589,26 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name + '.p
     await page.getByTestId('vis-kode').click()
     await page.getByTestId('skjerm-kode').waitFor()
     assert.ok(/skjules om 10 min/.test(await page.getByTestId('skjerm-kode-tid').innerText()))
-    ok('storskjerm: koden og QR skjules etter 10 minutter og kan vises igjen')
+    // admin slår koden av og på for hånd
+    await page.getByTestId('skjul-kode').click()
+    await page.getByTestId('skjerm-kode-skjult').waitFor()
+    assert.strictEqual(await page.locator('[data-testid="skjerm-qr"]').count(), 0, 'QR-koden skjules sammen med koden')
+    await page.getByTestId('vis-kode').click()
+    await page.getByTestId('skjerm-kode').waitFor()
+    await page.keyboard.press('k')                                           // tasten K skjuler
+    await page.getByTestId('skjerm-kode-skjult').waitFor()
+    await page.keyboard.press('k')                                           // og viser igjen
+    await page.getByTestId('skjerm-kode').waitFor()
+    // «Hold synlig»: ingen tidsfrist
+    await page.getByTestId('hold-kode').click()
+    assert.ok(/blir stående/.test(await page.getByTestId('skjerm-kode-tid').innerText()))
+    await page.clock.fastForward('20:00')
+    assert.strictEqual(await page.getByTestId('skjerm-kode').innerText(), 'PMEC', 'fortsatt synlig etter 20 minutter')
+    await page.getByTestId('skjul-kode').click()
+    await page.getByTestId('vis-kode-hold').click()                          // «Vis og la stå»
+    await page.clock.fastForward('15:00')
+    assert.strictEqual(await page.getByTestId('skjerm-kode').innerText(), 'PMEC')
+    ok('storskjerm: koden og QR skjules etter 10 minutter, og admin kan slå dem av og på (knapp, tasten K, hold synlig)')
     await ctx.close()
   }
 

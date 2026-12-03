@@ -34,7 +34,9 @@ export default function KonkSkjerm() {
   const [kodeTil, setKodeTil] = useState(() => Date.now() + KODE_MINUTTER * 60000)
   const [naa, setNaa] = useState(() => Date.now())
   useEffect(() => { const t = setInterval(() => setNaa(Date.now()), 10000); return () => clearInterval(t) }, [])
-  const kodeSynlig = naa < kodeTil
+  const [kodeAv, setKodeAv] = useState(false)        // admin har skjult koden for hånd
+  const [kodeHold, setKodeHold] = useState(false)      // admin har bedt om at koden blir stående (ingen tidsfrist)
+  const kodeSynlig = !kodeAv && (kodeHold || naa < kodeTil)
   const kodeMinutter = Math.max(1, Math.ceil((kodeTil - naa) / 60000))
 
   useEffect(() => { void getCompetition(slug).then(setComp).catch(() => setComp(null)) }, [slug])
@@ -89,6 +91,18 @@ export default function KonkSkjerm() {
     return () => window.removeEventListener('keydown', k)
   }, [closed, next, back])
 
+  const visKode = useCallback((hold: boolean) => { setKodeAv(false); setKodeHold(hold); setKodeTil(Date.now() + KODE_MINUTTER * 60000); setNaa(Date.now()) }, [])
+  useEffect(() => {   // tasten K slår koden og QR-koden av og på
+    if (closed) return
+    const k = (e: KeyboardEvent) => {
+      if ((e.key !== 'k' && e.key !== 'K') || e.ctrlKey || e.metaKey || e.altKey) return
+      const t = e.target as HTMLElement | null
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) return
+      if (kodeSynlig) setKodeAv(true); else visKode(false)
+    }
+    window.addEventListener('keydown', k)
+    return () => window.removeEventListener('keydown', k)
+  }, [closed, kodeSynlig, visKode])
   const liveRows = useMemo(() => (board ? rankBy(board.items, (i) => i.avg_score) : []), [board])
   const visAlt = closed || visHemmelig || !!board?.names
   const officeName = (id: string | number | null) => board?.offices.find((o) => String(o.office_id) === String(id))?.name ?? results?.offices.find((o) => String(o.office_id) === String(id))?.name ?? ''
@@ -147,12 +161,19 @@ export default function KonkSkjerm() {
               <>
                 <div className="skjerm-qrboks"><Qr code={comp.code} /><p className="skjerm-label"><strong>Skann for å bli med</strong></p></div>
                 <div className="skjerm-code skjerm-code-liten" data-testid="skjerm-kode">{comp.code}</div>
-                <p className="skjerm-label" style={{ fontSize: '.8em', opacity: .7, margin: 0 }} data-testid="skjerm-kode-tid">Koden skjules om {kodeMinutter} min</p>
+                <p className="skjerm-label" style={{ fontSize: '.8em', opacity: .7, margin: 0 }} data-testid="skjerm-kode-tid">{kodeHold ? 'Koden blir stående' : `Koden skjules om ${kodeMinutter} min`}</p>
+                <div className="skjerm-liten-rad">
+                  <button className="btn ghost-light small" onClick={() => setKodeAv(true)} data-testid="skjul-kode">🔒 Skjul koden</button>
+                  <button className="btn ghost-light small" onClick={() => { if (kodeHold) { setKodeHold(false); setKodeTil(Date.now() + KODE_MINUTTER * 60000); setNaa(Date.now()) } else setKodeHold(true) }} aria-pressed={kodeHold} data-testid="hold-kode">{kodeHold ? `Skjul etter ${KODE_MINUTTER} min` : '📌 Hold synlig'}</button>
+                </div>
               </>
             ) : (
               <div className="skjerm-kode-skjult" data-testid="skjerm-kode-skjult">
                 <p className="skjerm-label" style={{ margin: '0 0 8px' }}>🔒 Koden er skjult.</p>
-                <button className="btn gold small" onClick={() => { setKodeTil(Date.now() + KODE_MINUTTER * 60000); setNaa(Date.now()) }} data-testid="vis-kode">Vis koden i {KODE_MINUTTER} min</button>
+                <div className="skjerm-liten-rad">
+                  <button className="btn gold small" onClick={() => visKode(false)} data-testid="vis-kode">Vis koden i {KODE_MINUTTER} min</button>
+                  <button className="btn ghost-light small" onClick={() => visKode(true)} data-testid="vis-kode-hold">Vis og la stå</button>
+                </div>
               </div>
             )}
             {board && (

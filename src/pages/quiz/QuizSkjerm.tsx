@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { errorMessage } from '../../api/functions'
 import { Loading } from '../../components/ui'
@@ -15,6 +15,7 @@ const MAKS_NAVN = 14
 export default function QuizSkjerm() {
   const { kode = '' } = useParams()
   const code = normalizeCode(kode)
+  const [kodeAv, setKodeAv] = useState(false)   // admin kan skjule kode og QR-kode, og vise dem igjen
   const { state, error, remaining } = useQuizRoom(isCode(code) ? code : '', 1000)
   useEffect(() => { document.title = `Storskjerm ${code} – Konkurranser` }, [code])
   // Skjul toppraden på projektoren: den tar plass og er ikke til å trykke på der.
@@ -33,12 +34,22 @@ export default function QuizSkjerm() {
       <>
         <h1>Bli med i quizen!</h1>
         <div className="skjerm-lobby">
-          <div>
-            <p className="skjerm-label">Gå til Quiz og skriv inn koden</p>
-            <div className="skjerm-code" data-testid="skjerm-kode">{code}</div>
-            <p className="skjerm-label">{state.n_questions} spørsmål · {state.seconds} sekunder hver</p>
-          </div>
-          <div className="skjerm-qrboks"><Qr code={code} path="/quiz?kode=" /><p className="skjerm-label"><strong>Skann for å bli med</strong></p></div>
+          {!kodeAv ? (
+            <>
+              <div>
+                <p className="skjerm-label">Gå til Quiz og skriv inn koden</p>
+                <div className="skjerm-code" data-testid="skjerm-kode">{code}</div>
+                <p className="skjerm-label">{state.n_questions} spørsmål · {state.seconds} sekunder hver</p>
+                <button className="btn ghost-light small" onClick={() => setKodeAv(true)} data-testid="skjul-kode">🔒 Skjul koden</button>
+              </div>
+              <div className="skjerm-qrboks"><Qr code={code} path="/quiz?kode=" /><p className="skjerm-label"><strong>Skann for å bli med</strong></p></div>
+            </>
+          ) : (
+            <div className="skjerm-kode-skjult" data-testid="skjerm-kode-skjult">
+              <p className="skjerm-label" style={{ margin: '0 0 8px' }}>🔒 Koden er skjult. {state.n_questions} spørsmål · {state.seconds} sekunder hver.</p>
+              <button className="btn gold small" onClick={() => setKodeAv(false)} data-testid="vis-kode">Vis koden</button>
+            </div>
+          )}
         </div>
         <h2>Spillere ({state.players.length})</h2>
         <ul className="skjerm-spillere" data-testid="skjerm-spillere">
