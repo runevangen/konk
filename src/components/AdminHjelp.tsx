@@ -47,7 +47,7 @@ const DELER: Del[] = [
           <li>Deltakere skriver koden i <strong>«Har du en kode?»</strong> øverst på forsiden, eller skanner QR-koden. Er de ikke logget inn, tas de gjennom innlogging eller registrering og rett inn.</li>
           <li><strong>Kontoen husker koden</strong>: de trenger den ikke igjen, på noen enhet.</li>
           <li><strong>Alle konkurranser krever kode som standard.</strong> Vil du at en skal være åpen for alle innloggede, velg <strong>«👁 Åpen for alle»</strong> under «⚙️ Administrer» på forsiden. «🔑 Krever kode» setter den tilbake.</li>
-          <li>Koden og QR-koden <strong>skjules på storskjermen etter 10 minutter</strong> så de ikke ligger fremme hele kvelden. Trykk «Vis koden i 10 min» for å vise dem igjen.</li>
+          <li>Koden og QR-koden <strong>skjules på storskjermen etter 10 minutter</strong> så de ikke ligger fremme hele kvelden. Du kan også styre dem selv: <strong>«🔒 Skjul koden»</strong> (eller tasten <strong>K</strong>) skjuler dem med en gang, <strong>«Vis koden i 10 min»</strong> viser dem igjen, og <strong>«📌 Hold synlig»</strong> / <strong>«Vis og la stå»</strong> tar bort tidsfristen. Quiz-skjermen har «Skjul koden» / «Vis koden» i lobbyen.</li>
         </ul>
       </>
     ),

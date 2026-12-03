@@ -425,3 +425,10 @@ table.t th, table.t td { text-align: left; padding: 8px 6px; border-bottom: 1px 
 .hjelp-innhold a { color: var(--red); }
 .sjekkliste { list-style: none; padding-left: 0 !important; }
 @media print { .app-header, .tabs, .snow, .hjelp-del > summary::before, button { display: none !important; } .hjelp-del { box-shadow: none; break-inside: avoid; } details:not([open]) > .hjelp-tekst { display: block; } }
+.skjerm-liten-rad { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 6px; opacity: .6; transition: opacity .2s; }
+.skjerm-liten-rad:hover, .skjerm-liten-rad:focus-within { opacity: 1; }
+.skjerm .btn.ghost-light { color: #fff; border-color: rgba(255,255,255,.5); }
+.skjerm-side { gap: 5px; }
+.skjerm-side .skjerm-qr { width: min(29vh, 260px); }
+.skjerm-code-liten { font-size: clamp(2rem, 7.5vh, 3.4rem); }
+.skjerm-liten-rad .btn { padding: 4px 12px; min-height: 0; }
