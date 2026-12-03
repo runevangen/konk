@@ -75,6 +75,15 @@ const DELER: Del[] = [
     innhold: (
       <>
         <p>Åpne den med <strong>«📺 Storskjerm»</strong> på konkurransen (Admin → Konkurranser, eller «⚙️ Administrer» på forsiden). Bare admin kommer inn. Den er laget for 16:9 på en projektor eller TV.</p>
+        <h3>Skjermen står på en annen enhet enn mobilen din</h3>
+        <ul>
+          <li>«Storskjerm» åpnes i nettleseren du trykker i. På mobilen blir det bare en fane på mobilen, ikke noe på TV-en.</li>
+          <li>For å vise den på en TV eller PC: <strong>åpne appen i nettleseren der, logg inn som admin</strong> (navn og PIN), og gå til konkurransen eller quiz-rommet. For quiz: skriv romkoden og trykk «Åpne storskjerm». Gjør dette <strong>før kvelden</strong> og la den stå åpen.</li>
+          <li>Du kan være <strong>logget inn med samme konto på begge enhetene</strong>: spille eller svare på mobilen og vise storskjermen på PC-en samtidig.</li>
+          <li>I <strong>quiz</strong> er det bare den som lagde rommet (verten) som får åpne storskjermen.</li>
+          <li>Speiling av mobilen (AirPlay eller Chromecast) går, men skjermen er laget for liggende 16:9 og ser best ut i en egen nettleser på TV-en eller PC-en.</li>
+          <li>Logg ut av TV-en etterpå, siden admin-kontoen ellers står innlogget der.</li>
+        </ul>
         <h3>Mens konkurransen er åpen</h3>
         <ul>
           <li>Live tavle: glass i rekkefølge etter snitt, QR-kode og romkode, og antall deltakere og svar per kontor.</li>

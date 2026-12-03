@@ -1781,7 +1781,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name + '.p
     await page.getByTestId('hjelp-apne-alle').click()
     assert.strictEqual(await page.locator('.hjelp-del:not([open])').count(), 0)
     const tekst = await page.getByTestId('admin-hjelp').innerText()
-    for (const ord of ['romkode', 'Storskjerm', 'Dagens sitat', 'Nytt tema', 'Før kvelden', 'Krever kode', 'Start quizen', 'Vis koden i 10 min']) assert.ok(tekst.includes(ord) || tekst.toLowerCase().includes(ord.toLowerCase()), 'bruksanvisningen nevner ' + ord)
+    for (const ord of ['romkode', 'Storskjerm', 'Dagens sitat', 'Nytt tema', 'Før kvelden', 'Krever kode', 'Start quizen', 'Vis koden i 10 min', 'annen enhet enn mobilen']) assert.ok(tekst.includes(ord) || tekst.toLowerCase().includes(ord.toLowerCase()), 'bruksanvisningen nevner ' + ord)
     // innholdsfortegnelsen åpner og går til delen
     await page.getByRole('button', { name: 'Lukk alle' }).click()
     await page.getByRole('link', { name: 'Før kvelden: sjekkliste' }).click()
