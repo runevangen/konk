@@ -270,6 +270,15 @@ function Summary({ results, ranked, board, sel, onSel, panelFor }: { results: Re
     return () => clearInterval(t)
   }, [quotes.length])
   const q = quotes[qi]
+  // Rangeringen bygges opp nedenfra: siste plass først, så legges én og én til opp mot vinneren.
+  const topp = ranked.slice(0, 10)
+  const [vist, setVist] = useState(0)
+  useEffect(() => {
+    if (vist >= topp.length) return
+    const t = setTimeout(() => setVist((v) => v + 1), vist === 0 ? 600 : 1100)
+    return () => clearTimeout(t)
+  }, [vist, topp.length])
+  const synlige = topp.slice(topp.length - vist)
   return (
     <div data-testid="skjerm-oppsummering">
       <h1 style={{ margin: '0 0 6px' }}>Resultat 🎉</h1>
@@ -277,8 +286,8 @@ function Summary({ results, ranked, board, sel, onSel, panelFor }: { results: Re
         <div>
           <h2>{toppTittel(ranked.length)}</h2>
           <ol className="rank-list compact" aria-label="Glass etter snitt">
-            {ranked.slice(0, 10).map(({ rank, row }) => (
-              <li key={row.item_id} className={`rank-row big klikkbar-rad ${sel === row.item_id ? 'valgt' : ''}`} data-testid="skjerm-topp" role="button" tabIndex={0} aria-pressed={sel === row.item_id}
+            {synlige.map(({ rank, row }) => (
+              <li key={row.item_id} className={`rank-row big klikkbar-rad ${sel === row.item_id ? 'valgt' : ''}`} data-testid="skjerm-topp" style={{ animation: 'skjerm-inn .5s ease-out' }} role="button" tabIndex={0} aria-pressed={sel === row.item_id}
                 onClick={() => onSel(sel === row.item_id ? null : row.item_id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onSel(sel === row.item_id ? null : row.item_id) } }}>
                 <span className="rank-n">{placeLabel(rank)}</span>
                 <span className="rank-name"><strong>{row.correct_label ?? `Glass ${row.position}`}</strong> <span className="soft small">· glass {row.position}</span>{ranked.filter((x) => x.rank === rank).length > 1 && <span className="delt-merke" data-testid="delt-merke">delt {rank}. plass</span>}</span>

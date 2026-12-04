@@ -1414,6 +1414,9 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name + '.p
       await fit(page, 'vinner'); await page.waitForTimeout(800); await shot(page, '44-konk-skjerm-vinner')
       await page.getByTestId('skjerm-neste').click()
       await page.getByTestId('skjerm-oppsummering').waitFor()
+      await page.getByTestId('skjerm-topp').first().waitFor()
+      assert.ok((await page.getByTestId('skjerm-topp').count()) < 6, 'rangeringen bygges opp en og en, og starter med siste plass')
+      await page.waitForFunction(() => document.querySelectorAll('[data-testid="skjerm-topp"]').length === 6, null, { timeout: 15000 })
       assert.strictEqual(await page.getByTestId('skjerm-topp').count(), 6)
       assert.ok(await page.getByRole('heading', { name: 'Rangering', exact: true }).isVisible(), 'seks glass heter Rangering, ikke Topp 10')
       assert.strictEqual(await page.getByTestId('delt-merke').count(), 2, 'begge glass på delt andreplass er merket')
@@ -1555,6 +1558,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name + '.p
       await page.getByText('Nå avslører vi resultatet').waitFor()
       for (let k = 0; k < 7; k++) await page.keyboard.press('ArrowRight')
       await page.getByTestId('skjerm-oppsummering').waitFor()
+      await page.waitForFunction(() => document.querySelectorAll('[data-testid="skjerm-topp"]').length === 6, null, { timeout: 15000 })
       await page.getByTestId('skjerm-topp').nth(1).click()                    // Glass 1 er nr. 2 i lista
       await page.getByTestId('glass-panel').waitFor()
       assert.strictEqual(await page.getByTestId('panel-lås').count(), 0, 'avsluttet: alt vises')
