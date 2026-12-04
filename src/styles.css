@@ -432,3 +432,7 @@ table.t th, table.t td { text-align: left; padding: 8px 6px; border-bottom: 1px 
 .skjerm-side .skjerm-qr { width: min(29vh, 260px); }
 .skjerm-code-liten { font-size: clamp(2rem, 7.5vh, 3.4rem); }
 .skjerm-liten-rad .btn { padding: 4px 12px; min-height: 0; }
+/* Lyse flater på mørk storskjerm: mørk tekst (ellers hvit på lysegult) */
+.skjerm .quote, .skjerm .quote .who, .skjerm .quote small { color: #222; }
+.skjerm .rank-row.me, .skjerm .rank-row.me * { color: #222; }
+.skjerm .skjerm-vinner, .skjerm .skjerm-vinner * { color: #2a1d00; }
