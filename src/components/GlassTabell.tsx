@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { addOption, deleteItem, listAnswers, listCompetitionEntries, listItems, listOptions, saveItem, setAnswer } from '../api/data'
+import { addOption, deleteItem, renumberItems, listAnswers, listCompetitionEntries, listItems, listOptions, saveItem, setAnswer } from '../api/data'
 import type { Competition, GuessOption, Id, Item } from '../api/types'
 import { useAsync } from '../hooks'
 import { fasitText, newOptionNames, normalizeName, parseFasitList } from '../lib/fasit'
@@ -101,9 +101,9 @@ export default function GlassTabell({ comp, run }: { comp: Competition; run: Run
   }
 
   async function removeGlass(i: Item) {
-    if (!confirm(`Slette glass ${i.position}? Alle svar på glasset forsvinner.`)) return
+    if (!confirm(`Slette glass ${i.position}? Alle svar på glasset forsvinner, og glassene etter får nye nummer.`)) return
     setBusy(true); setMsg(null)
-    await run(async () => { await deleteItem(i.id); await data.reload() })
+    await run(async () => { await deleteItem(i.id); await renumberItems(comp.id); await data.reload() })
     setBusy(false)
   }
 

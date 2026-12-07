@@ -126,6 +126,16 @@ export async function saveItem(i: { id?: Id; competition_id: Id; position: numbe
   else check(await supabase.from('konk_items').insert(rest))
 }
 export async function deleteItem(id: Id) { check(await supabase.from('konk_items').delete().eq('id', id)) }
+/** Etter sletting: glassene nummereres 1, 2, 3 … uten hull. Standardnavnet «Glass N» følger nummeret. Posisjonene flyttes nedover i rekkefølge, så de aldri støter på hverandre. */
+export async function renumberItems(competitionId: Id) {
+  const items = check(await supabase.from('konk_items').select('id,position,label').eq('competition_id', competitionId).order('position')) as { id: Id; position: number; label: string }[]
+  for (const [k, i] of items.entries()) {
+    const pos = k + 1
+    if (i.position === pos) continue
+    const label = /^Glass \d+$/.test(i.label.trim()) ? `Glass ${pos}` : i.label
+    check(await supabase.from('konk_items').update({ position: pos, label }).eq('id', i.id))
+  }
+}
 export async function addOption(competition_id: Id, label: string) {
   check(await supabase.from('konk_guess_options').insert({ competition_id, label }))
 }
