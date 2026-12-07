@@ -463,3 +463,4 @@ table.t th, table.t td { text-align: left; padding: 8px 6px; border-bottom: 1px 
 .skjerm-guru-tall { margin-left: auto; font-weight: 700; color: var(--gold, #e8b84a); }
 .skjerm-prosent { background: rgba(255,255,255,.08); border-radius: 12px; padding: 10px 14px; margin-top: 12px; }
 .skjerm-prosent .skjerm-bar-track { height: 14px; margin: 3px 0 8px; }
+.guru-knapp-hoyre { margin: 0 0 14px; font-size: 1.25em; padding: 14px 28px; }
