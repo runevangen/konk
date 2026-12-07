@@ -445,3 +445,5 @@ table.t th, table.t td { text-align: left; padding: 8px 6px; border-bottom: 1px 
 .skjerm [data-testid="skjerm-oppsummering"] .rank-list.compact .rank-row { font-size: 1.2em; padding-top: 3px; padding-bottom: 3px; }
 .skjerm [data-testid="skjerm-oppsummering"] .skjerm-label { font-size: 1.15em; }
 .skjerm [data-testid="skjerm-oppsummering"] .delt-merke { font-size: .62em; }
+.guru-knapp { margin-top: 12px; font-size: 1.1em; }
+.skjerm [data-testid="skjerm-gurus"] .rank-list.compact .rank-row { font-size: 1.2em; padding-top: 3px; padding-bottom: 3px; }

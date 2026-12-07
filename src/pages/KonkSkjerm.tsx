@@ -217,9 +217,42 @@ export default function KonkSkjerm() {
   return wrap(<><Summary results={results} ranked={ranked} board={liveOff ? null : board} sel={sel} onSel={setSel} panelFor={panelFor} /> {controls}</>)
 }
 
+function useOppbygging(n: number, på: boolean) {
+  const [vist, setVist] = useState(0)
+  useEffect(() => {
+    if (!på || vist >= n) return
+    const t = setTimeout(() => setVist((v) => v + 1), vist === 0 ? 600 : 1100)
+    return () => clearTimeout(t)
+  }, [vist, n, på])
+  return vist
+}
+
+// «Årets julegurus»: de som gjettet flest riktige, presentert nedenfra og opp som rangeringen
+function GuruListe({ people, onTilbake }: { people: { rank: number; row: { name: string; office_name: string; hits: number; guesses: number } }[]; onTilbake: () => void }) {
+  const vist = useOppbygging(people.length, true)
+  return (
+    <div data-testid="skjerm-gurus">
+      <h2>🎓 Årets julegurus</h2>
+      <ol className="rank-list compact" aria-label="Flest riktige gjetninger" data-testid="skjerm-gjettere">
+        {people.map(({ rank, row }, idx) => idx < people.length - vist ? (
+          <li key={idx} aria-hidden="true" className="rank-row big" style={{ visibility: 'hidden' }}><span className="rank-n">·</span><span className="rank-name">·</span></li>
+        ) : (
+          <li key={idx} className="rank-row big" data-testid="skjerm-guru" style={{ animation: 'skjerm-inn .5s ease-out' }}>
+            <span className="rank-n">{placeLabel(rank)}</span>
+            <span className="rank-name"><strong>{row.name}</strong> <span className="soft small">· {row.office_name}</span>{people.filter((x) => x.rank === rank).length > 1 && <span className="delt-merke">delt {rank}. plass</span>}</span>
+            <span className="rank-pts"><strong>{row.hits}</strong> <span className="soft small">av {row.guesses}</span></span>
+          </li>
+        ))}
+      </ol>
+      <button className="btn ghost-light small" onClick={onTilbake} data-testid="guru-tilbake">◀ Tilbake til rangeringen</button>
+    </div>
+  )
+}
+
 type PanelBase = { delt?: boolean; position: number; label: string | null; rank: number | null; avg: number | null; n: number; hitRate: number | null; byOffice: { office_id: string | number; name: string; avg_score: number | null; n: number }[] }
 function Summary({ results, ranked, board, sel, onSel, panelFor }: { results: Results; ranked: { rank: number; row: ResultsItem }[]; board: LiveBoard | null; sel: string | null; onSel: (id: string | null) => void; panelFor: (itemId: string, base: PanelBase) => React.ReactNode }) {
   const people = board ? rankBy(board.people.filter((p) => p.guesses > 0), (p) => p.hits).slice(0, 10) : []
+  const [gurus, setGurus] = useState(false)
   const offices = results.offices
   const quotes = useMemo(() => {
     const byPos = new Map(results.items.map((i) => [i.item_id, i.position]))
@@ -234,16 +267,13 @@ function Summary({ results, ranked, board, sel, onSel, panelFor }: { results: Re
   const q = quotes[qi]
   // Rangeringen bygges opp nedenfra: siste plass først, så legges én og én til opp mot vinneren.
   const topp = ranked.slice(0, 10)
-  const [vist, setVist] = useState(0)
-  useEffect(() => {
-    if (vist >= topp.length) return
-    const t = setTimeout(() => setVist((v) => v + 1), vist === 0 ? 600 : 1100)
-    return () => clearTimeout(t)
-  }, [vist, topp.length])
+  const vist = useOppbygging(topp.length, true)
+  const ferdig = vist >= topp.length
   return (
     <div data-testid="skjerm-oppsummering">
       <h1 style={{ margin: '0 0 6px' }}>Resultat 🎉</h1>
       <div className="skjerm-bunn">
+        {gurus ? <GuruListe people={people} onTilbake={() => setGurus(false)} /> : (
         <div>
           <h2>{toppTittel(ranked.length)}</h2>
           <ol className="rank-list compact" aria-label="Glass etter snitt">
@@ -258,23 +288,15 @@ function Summary({ results, ranked, board, sel, onSel, panelFor }: { results: Re
               </li>
             ))}
           </ol>
+          {ferdig && people.length > 0 && <button className="btn gold guru-knapp" data-testid="guru-knapp" onClick={() => setGurus(true)}>🎓 Årets julegurus er …</button>}
         </div>
+        )}
         {sel && (() => {
           const hit = ranked.find((r) => r.row.item_id === sel)
           return hit ? panelFor(sel, { delt: ranked.filter((x) => x.rank === hit.rank).length > 1, position: hit.row.position, label: hit.row.correct_label, rank: hit.rank, avg: hit.row.avg_score, n: hit.row.n, hitRate: hit.row.hit_rate, byOffice: hit.row.by_office }) : null
         })()}
         {!sel && <div>
           {offices.length > 0 && (<><h2>Kontorene</h2>{offices.map((o) => <p key={o.office_id} className="skjerm-label" style={{ margin: '2px 0' }} data-testid="skjerm-kontor"><strong>{o.name}</strong>{' '}{o.participants > 0 ? `snitt ${formatScore(o.avg_score, 2)} · ${formatPercent(o.hit_rate)} riktige` : 'ingen svar'}</p>)}</>)}
-          {people.length > 0 && (
-            <>
-              <h2>Beste gjettere</h2>
-              <ol className="rank-list compact" data-testid="skjerm-gjettere">
-                {people.slice(0, 5).map(({ rank, row }, i) => (
-                  <li key={i} className="rank-row big"><span className="rank-n">{rank}</span><span className="rank-name"><strong>{row.name}</strong> <span className="soft small">· {row.office_name}</span></span><span className="rank-pts"><strong>{row.hits}</strong> <span className="soft small">av {row.guesses}</span></span></li>
-                ))}
-              </ol>
-            </>
-          )}
         </div>}
       </div>
       {q && !sel && (
