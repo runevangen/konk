@@ -1390,8 +1390,14 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name + '.p
       await fit(page, 'live'); await shot(page, '43-konk-skjerm-live')
       await ctx.close()
     }
+    var mkE = (id, user, item, score, guess, comment, tags, featured) => [id, { id, user_id: user, item_id: item, score, guess_option_id: guess, comment, tags, hidden: false, featured: !!featured }]
+    var entries = Object.fromEntries([
+      mkE('a1', UID, 'i1', 9, 'o2', 'Myk og fin', ['Søt', 'Krydret'], true), mkE('a2', 'u2', 'i1', 8, 'o3', null, ['Søt']), mkE('a3', 'u3', 'i1', 10, 'o2', null, []),
+      mkE('a4', UID, 'i2', 5, 'o2', null, []),
+    ])
+    var profiles = [{ id: UID, display_name: 'Kari Nordmann', office_id: 'of1', anonymous: false, is_admin: true }, { id: 'u2', display_name: 'Ola', office_id: 'of2', anonymous: true, is_admin: false }, { id: 'u3', display_name: 'Per', office_id: 'of1', anonymous: false, is_admin: false }]
     {
-      const state = freshState({ admin: true, status: 'closed' })
+      const state = freshState({ admin: true, status: 'closed', entries }); state.answers = [{ item_id: 'i1', correct_option_id: 'o2' }]; state.profileList = profiles
       const { ctx, page } = await newPage(browser, state, vp)
       await login(page)
       await page.goto(BASE + '/k/julebrustest/skjerm')
@@ -1498,12 +1504,6 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name + '.p
 
   {
     // --- Storskjerm: trykk på et glass for fordeling, gjetninger, smak og kommentarer (admin) ---
-    const mkE = (id, user, item, score, guess, comment, tags, featured) => [id, { id, user_id: user, item_id: item, score, guess_option_id: guess, comment, tags, hidden: false, featured: !!featured }]
-    const entries = Object.fromEntries([
-      mkE('a1', UID, 'i1', 9, 'o2', 'Myk og fin', ['Søt', 'Krydret'], true), mkE('a2', 'u2', 'i1', 8, 'o3', null, ['Søt']), mkE('a3', 'u3', 'i1', 10, 'o2', null, []),
-      mkE('a4', UID, 'i2', 5, 'o2', null, []),
-    ])
-    const profiles = [{ id: UID, display_name: 'Kari Nordmann', office_id: 'of1', anonymous: false, is_admin: true }, { id: 'u2', display_name: 'Ola', office_id: 'of2', anonymous: true, is_admin: false }, { id: 'u3', display_name: 'Per', office_id: 'of1', anonymous: false, is_admin: false }]
     const vp = { viewport: { width: 1280, height: 720 }, isMobile: false, hasTouch: false }
     const login = async (page) => { await page.goto(BASE + '/login'); await page.locator('#name').fill('Kari'); await page.locator('#pin').fill('123456'); await page.getByRole('button', { name: 'Logg inn' }).click(); await page.getByRole('heading', { name: /God jul/ }).waitFor() }
     const fit = async (page, hva) => assert.ok((await page.evaluate(() => document.documentElement.scrollHeight)) <= 722, `passer på 1280x720: ${hva}`)

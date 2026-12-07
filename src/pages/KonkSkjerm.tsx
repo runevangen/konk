@@ -73,6 +73,24 @@ export default function KonkSkjerm() {
 
   const ranked = useMemo(() => (results ? rankBy(results.items, (i) => i.avg_score) : []), [results])
   const total = ranked.length
+  // Julegurus: flest riktige gjetninger. Regnes av svarene admin ser, så de er der også etter at konkurransen er avsluttet.
+  const gurus = useMemo(() => {
+    if (!admin) return []
+    const prof = new Map(admin.profiles.map((p) => [String(p.id), p]))
+    const per = new Map<string, { hits: number; guesses: number }>()
+    for (const e of admin.entries) {
+      if (!e.guess_option_id) continue
+      const cur = per.get(String(e.user_id)) ?? { hits: 0, guesses: 0 }
+      cur.guesses += 1
+      if (admin.answers[e.item_id] && String(admin.answers[e.item_id]) === String(e.guess_option_id)) cur.hits += 1
+      per.set(String(e.user_id), cur)
+    }
+    const rows = [...per.entries()].map(([uid, v]) => {
+      const p = prof.get(uid)
+      return { name: !p || p.anonymous ? 'Anonym' : p.display_name, office_name: (board?.offices.find((o) => String(o.office_id) === String(p?.office_id))?.name ?? results?.offices.find((o) => String(o.office_id) === String(p?.office_id))?.name) ?? '', hits: v.hits, guesses: v.guesses }
+    }).filter((r) => r.hits > 0).sort((a, b) => b.hits - a.hits || a.guesses - b.guesses)
+    return rankBy(rows, (r) => r.hits).slice(0, 10)
+  }, [admin, results, board])
   const lastStep = 1                                                        // start, så oppsummeringen som bygger seg opp fra siste plass
 
   const next = useCallback(() => setStep((s) => Math.min(lastStep, s + 1)), [lastStep])
@@ -214,7 +232,7 @@ export default function KonkSkjerm() {
       </>,
     )
   }
-  return wrap(<><Summary results={results} ranked={ranked} board={liveOff ? null : board} sel={sel} onSel={setSel} panelFor={panelFor} /> {controls}</>)
+  return wrap(<><Summary results={results} ranked={ranked} gurus={gurus} sel={sel} onSel={setSel} panelFor={panelFor} /> {controls}</>)
 }
 
 function useOppbygging(n: number, på: boolean) {
@@ -249,8 +267,7 @@ function GuruListe({ people }: { people: { rank: number; row: { name: string; of
 }
 
 type PanelBase = { delt?: boolean; position: number; label: string | null; rank: number | null; avg: number | null; n: number; hitRate: number | null; byOffice: { office_id: string | number; name: string; avg_score: number | null; n: number }[] }
-function Summary({ results, ranked, board, sel, onSel, panelFor }: { results: Results; ranked: { rank: number; row: ResultsItem }[]; board: LiveBoard | null; sel: string | null; onSel: (id: string | null) => void; panelFor: (itemId: string, base: PanelBase) => React.ReactNode }) {
-  const people = board ? rankBy(board.people.filter((p) => p.guesses > 0), (p) => p.hits).slice(0, 10) : []
+function Summary({ results, ranked, gurus: people, sel, onSel, panelFor }: { results: Results; ranked: { rank: number; row: ResultsItem }[]; gurus: { rank: number; row: { name: string; office_name: string; hits: number; guesses: number } }[]; sel: string | null; onSel: (id: string | null) => void; panelFor: (itemId: string, base: PanelBase) => React.ReactNode }) {
   const [gurus, setGurus] = useState(false)
   const offices = results.offices
   const quotes = useMemo(() => {
