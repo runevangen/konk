@@ -837,6 +837,11 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name + '.p
     await page.getByRole('button', { name: /Lagre alle \(2 endringer\)/ }).click()
     await page.getByText('Lagret 2 glass.').waitFor()
     assert.deepStrictEqual(G.items.map((i) => [i.id, i.position]).sort(), [['g1', 2], ['g2', 1], ['g3', 3]])
+    // slett et glass midt i lista: resten nummereres 1, 2 uten hull
+    await page.getByRole('button', { name: 'Slett glass 1' }).click()
+    await page.getByRole('heading', { name: /Glass og fasit \(2\)/ }).waitFor()
+    await page.waitForFunction(() => document.querySelector('[aria-label="Slett glass 2"]') && !document.querySelector('[aria-label="Slett glass 3"]'))
+    assert.deepStrictEqual(G.items.map((i) => i.position).sort(), [1, 2], 'glassene nummereres om uten hull etter sletting')
     ok('admin: glass og fasit som tabell: lagre alle, skjul fasit, fasitliste, lim inn liste og slett')
     await ctx.close()
   }
