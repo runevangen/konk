@@ -441,3 +441,7 @@ table.t th, table.t td { text-align: left; padding: 8px 6px; border-bottom: 1px 
 .skjerm-tidligere li { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.08); border-radius: 10px; padding: 2px 10px; }
 .skjerm-tidligere .skjerm-rank { margin-right: 0; font-size: .85em; }
 .skjerm-tidligere .soft { margin-left: auto; }
+/* Oppsummeringen skal kunne leses på avstand */
+.skjerm [data-testid="skjerm-oppsummering"] .rank-list.compact .rank-row { font-size: 1.2em; padding-top: 3px; padding-bottom: 3px; }
+.skjerm [data-testid="skjerm-oppsummering"] .skjerm-label { font-size: 1.15em; }
+.skjerm [data-testid="skjerm-oppsummering"] .delt-merke { font-size: .62em; }
