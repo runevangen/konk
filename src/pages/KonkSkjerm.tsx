@@ -271,7 +271,7 @@ function GuruListe({ people, offices }: { people: { rank: number; row: { name: s
           <strong>🎯 Flest riktige i prosent</strong>
           {offices.filter((o) => o.hit_rate != null).map((o) => (
             <div key={o.office_id} data-testid="skjerm-prosent-kontor">
-              <div className="skjerm-prosent-rad"><span><strong>{o.name}</strong> {formatPercent(o.hit_rate)}{o.hit_rate === best && ' 👑'}</span></div>
+              <div className="skjerm-prosent-rad"><span><strong>{o.name}</strong> {formatPercent(o.hit_rate)}{o.hit_rate === best && ' 👑'} <span className="soft small">· snitt {formatScore(o.avg_score, 2)}</span></span></div>
               <div className="skjerm-bar-track"><i style={{ width: `${Math.round((o.hit_rate ?? 0) * 100)}%`, opacity: o.hit_rate === best ? 1 : .6 }} /></div>
             </div>
           ))}
@@ -328,7 +328,7 @@ function Summary({ results, ranked, gurus: people, sel, onSel, panelFor }: { res
         {!sel && gurus && <GuruListe people={people} offices={offices} />}
         {!sel && !gurus && <div>
           {ferdig && !gurus && people.length > 0 && <button className="btn gold guru-knapp guru-knapp-hoyre" data-testid="guru-knapp" onClick={() => setGurus(true)}>🎓 Årets julegurus er …</button>}
-          {offices.length > 0 && (<><h2>Kontorene</h2>{offices.map((o) => <p key={o.office_id} className="skjerm-label" style={{ margin: '2px 0' }} data-testid="skjerm-kontor"><strong>{o.name}</strong>{' '}{o.participants > 0 ? `snitt ${formatScore(o.avg_score, 2)} · ${formatPercent(o.hit_rate)} riktige` : 'ingen svar'}</p>)}</>)}
+          {people.length === 0 && offices.length > 0 && (<><h2>Kontorene</h2>{offices.map((o) => <p key={o.office_id} className="skjerm-label" style={{ margin: '2px 0' }} data-testid="skjerm-kontor"><strong>{o.name}</strong>{' '}{o.participants > 0 ? `snitt ${formatScore(o.avg_score, 2)} · ${formatPercent(o.hit_rate)} riktige` : 'ingen svar'}</p>)}</>)}
         </div>}
       </div>
       {q && !sel && !gurus && (
