@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { listOffices, updateProfile } from '../api/data'
 import { changePin, errorMessage } from '../api/functions'
@@ -20,6 +20,8 @@ export default function ProfilePage() {
   const [newPin2, setNewPin2] = useState('')
   const [pinMsg, setPinMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [pinBusy, setPinBusy] = useState(false)
+  const pinMsgRef = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (pinMsg) pinMsgRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' }) }, [pinMsg])
 
   useEffect(() => { if (profile) { setName(profile.display_name); setAnonymous(profile.anonymous) } }, [profile])
   const officeName = offices.data?.find((o) => o.id === profile?.office_id)?.name
@@ -85,7 +87,7 @@ export default function ProfilePage() {
         <label className="field" htmlFor="new-pin2" style={{ marginTop: 12 }}>Gjenta ny pinkode</label>
         <input id="new-pin2" className="pin" type="password" inputMode="numeric" pattern="[0-9]*" autoComplete="new-password" maxLength={9}
           value={newPin2} onChange={(e) => setNewPin2(normalizePin(e.target.value))} />
-        {pinMsg && <p className={pinMsg.ok ? 'soft' : 'error'} role={pinMsg.ok ? 'status' : 'alert'}>{pinMsg.text}</p>}
+        {pinMsg && <div ref={pinMsgRef} className={pinMsg.ok ? 'melding melding-ok' : 'melding melding-feil'} role={pinMsg.ok ? 'status' : 'alert'}>{pinMsg.ok ? '✅' : '⚠️'} {pinMsg.text}</div>}
         <button className="btn block" style={{ marginTop: 14 }} disabled={pinBusy || oldPin.length !== 6 || newPin.length !== 6 || newPin2.length !== 6}>
           {pinBusy ? 'Bytter …' : 'Bytt pinkode'}
         </button>

@@ -82,6 +82,7 @@ export function errorMessage(e: unknown): string {
     case 'same_pin': return 'Den nye koden må være ulik den gamle.'
     case 'name_taken': return 'Navnet er allerede i bruk. Velg et annet, for eksempel med etternavn eller initial.'
     case 'too_many_attempts': return 'For mange forsøk. Vent ett minutt og prøv igjen.'
+    case 'auth_unavailable': return 'Serveren er travel akkurat nå. Trykk på logg inn igjen om et par sekunder.'
     case 'network': return 'Får ikke kontakt med serveren. Sjekk nettet.'
     case 'not_closed': return 'Resultatene er ikke klare ennå.'
     case 'http_403': return 'Du har ikke tilgang til dette.'

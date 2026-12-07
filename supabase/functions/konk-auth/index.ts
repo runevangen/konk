@@ -29,6 +29,8 @@ function isWeakPin(pin: string): boolean {
   return up || down;
 }
 
+const IP_MAKS = 40;
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
@@ -43,12 +45,17 @@ Deno.serve(async (req) => {
   const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   const anon = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { auth: { persistSession: false } });
 
+  // Under belastning kan Supabase Auth svikte kortvarig. Prøv noen ganger før vi gir opp,
+  // slik at en riktig PIN aldri blir meldt som feil.
   const signIn = async (userId: string) => {
-    const { data: u, error: ue } = await admin.auth.admin.getUserById(userId);
-    if (ue || !u.user?.email) return null;
-    const { data, error } = await anon.auth.signInWithPassword({ email: u.user.email, password: await hmac(secret, userId) });
-    if (error || !data.session) return null;
-    return data.session;
+    for (let forsok = 0; forsok < 3; forsok++) {
+      if (forsok > 0) await new Promise((r) => setTimeout(r, 250 * forsok));
+      const { data: u, error: ue } = await admin.auth.admin.getUserById(userId);
+      if (ue || !u.user?.email) continue;
+      const { data, error } = await anon.auth.signInWithPassword({ email: u.user.email, password: await hmac(secret, userId) });
+      if (!error && data.session) return data.session;
+    }
+    return null;
   };
 
   if (body.action === "register") {
@@ -89,14 +96,15 @@ Deno.serve(async (req) => {
     const pin = typeof body.pin === "string" ? body.pin.trim() : "";
     const since = new Date(Date.now() - 60_000).toISOString();
 
-    // maks 5 feil per minutt per IP, og maks 5 per minutt per navn
+    // maks 5 feil per minutt per navn (stopper gjetting av én annens PIN), og maks 40 per minutt per IP.
+    // IP-grensen er høy fordi mange sitter på samme nett (kontorets wifi): fem tastefeil skal ikke stenge alle ute.
     const { data: byIp, error: e1 } = await admin.from("konk_login_attempts").select("id")
-      .eq("ip", ip).gte("created_at", since).limit(5);
+      .eq("ip", ip).gte("created_at", since).limit(IP_MAKS);
     const { data: byName, error: e2 } = name
       ? await admin.from("konk_login_attempts").select("id").eq("login_name", name).gte("created_at", since).limit(5)
       : { data: [], error: null };
     if (e1 || e2) return json({ error: "rate_check_failed" }, 500);
-    if ((byIp?.length ?? 0) >= 5 || (byName?.length ?? 0) >= 5) return json({ error: "too_many_attempts" }, 429);
+    if ((byIp?.length ?? 0) >= IP_MAKS || (byName?.length ?? 0) >= 5) return json({ error: "too_many_attempts" }, 429);
 
     let userId: string | null = null;
     if (name && /^\d{6}$/.test(pin)) {
@@ -104,6 +112,7 @@ Deno.serve(async (req) => {
       if (data && data.pin_hash && data.pin_hash === (await hmac(secret, `${data.id}:${pin}`))) userId = data.id;
     }
     const session = userId ? await signIn(userId) : null;
+    if (userId && !session) return json({ error: "auth_unavailable" }, 503);
     if (!session) {
       await admin.from("konk_login_attempts").insert({ ip, login_name: name || null });
       await admin.from("konk_login_attempts").delete().lt("created_at", new Date(Date.now() - 86_400_000).toISOString());
@@ -125,10 +134,10 @@ Deno.serve(async (req) => {
 
     const ip = (req.headers.get("cf-connecting-ip") ?? req.headers.get("x-forwarded-for")?.split(",")[0] ?? "unknown").trim();
     const since = new Date(Date.now() - 60_000).toISOString();
-    const { data: byIp, error: e1 } = await admin.from("konk_login_attempts").select("id").eq("ip", ip).gte("created_at", since).limit(5);
+    const { data: byIp, error: e1 } = await admin.from("konk_login_attempts").select("id").eq("ip", ip).gte("created_at", since).limit(IP_MAKS);
     const { data: byName, error: e2 } = await admin.from("konk_login_attempts").select("id").eq("login_name", me.name_key).gte("created_at", since).limit(5);
     if (e1 || e2) return json({ error: "rate_check_failed" }, 500);
-    if ((byIp?.length ?? 0) >= 5 || (byName?.length ?? 0) >= 5) return json({ error: "too_many_attempts" }, 429);
+    if ((byIp?.length ?? 0) >= IP_MAKS || (byName?.length ?? 0) >= 5) return json({ error: "too_many_attempts" }, 429);
 
     const okOld = /^\d{6}$/.test(oldPin) && !!me.pin_hash && me.pin_hash === (await hmac(secret, `${me.id}:${oldPin}`));
     if (!okOld) {

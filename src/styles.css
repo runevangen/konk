@@ -459,3 +459,8 @@ table.t th, table.t td { text-align: left; padding: 8px 6px; border-bottom: 1px 
 .skjerm-prosent-rad { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 1.1em; }
 .skjerm-prosent .merke { background: rgba(255,255,255,.12); border-radius: 999px; padding: 1px 12px; font-size: .75em; font-weight: 700; white-space: nowrap; }
 .skjerm-prosent .merke.gull { background: var(--gold, #e8b84a); color: #2a1d00; }
+
+/* Tydelig melding i skjema (f.eks. feil ved bytte av pinkode) */
+.melding { margin: 14px 0 4px; padding: 12px 14px; border-radius: 12px; font-size: 1.05rem; font-weight: 700; line-height: 1.35; border: 2px solid; }
+.melding-feil { background: #fde8e8; color: #8a1111; border-color: #d33; }
+.melding-ok { background: #e6f6ea; color: #14602b; border-color: #2e9e4f; }
