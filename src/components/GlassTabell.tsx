@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { addOption, deleteItem, renumberItems, listAnswers, listCompetitionEntries, listItems, listOptions, saveItem, setAnswer } from '../api/data'
 import type { Competition, GuessOption, Id, Item } from '../api/types'
 import { useAsync } from '../hooks'
@@ -45,6 +45,18 @@ export default function GlassTabell({ comp, run }: { comp: Competition; run: Run
     if (!items || !answers) return
     setDrafts(Object.fromEntries(items.map((i) => [i.id, { label: i.label, pos: String(i.position), ans: answers[i.id] ?? '' }])))
   }, [items, answers])
+
+  // Hull i nummereringen (f.eks. etter en gammel sletting) rettes opp av seg selv: glassene skal være 1, 2, 3 …
+  const renumbered = useRef('')
+  useEffect(() => {
+    if (!items || !items.length) return
+    const gap = items.some((i, k) => i.position !== k + 1)
+    const key = comp.id + ':' + items.map((i) => i.position).join(',')
+    if (!gap || renumbered.current === key) return
+    renumbered.current = key
+    void run(async () => { await renumberItems(comp.id); await data.reload() })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [items])
 
   const optionLabels = useMemo(() => (options ?? []).map((o) => o.label), [options])
   const parsed = useMemo(() => parseFasitList(paste, optionLabels), [paste, optionLabels])
