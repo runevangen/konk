@@ -255,7 +255,7 @@ function GuruListe({ people, offices }: { people: { rank: number; row: { name: s
   const synlig = useOppbygging(ok.length, prosent)
   return (
     <div data-testid="skjerm-gurus">
-      <h2>🎓 Årets julegurus <span className="skjerm-label" style={{ fontSize: '.6em' }}>– flest riktige gjetninger</span></h2>
+      <h2>🎓 Beste smaksdommere <span className="skjerm-label" style={{ fontSize: '.6em' }}>– flest riktige gjetninger</span></h2>
       <ol className="skjerm-guruer" aria-label="Flest riktige gjetninger" data-testid="skjerm-gjettere">
         {people.map(({ rank, row }, idx) => idx < people.length - vist ? (
           <li key={idx} aria-hidden="true" className="skjerm-guru" style={{ visibility: 'hidden' }}>·</li>
@@ -335,7 +335,7 @@ function Summary({ results, ranked, gurus: people, sel, onSel, panelFor }: { res
         })()}
         {!sel && gurus && <GuruListe people={people} offices={offices} />}
         {!sel && !gurus && <div>
-          {ferdig && !gurus && people.length > 0 && <button className="btn gold guru-knapp guru-knapp-hoyre" data-testid="guru-knapp" onClick={() => setGurus(true)}>🎓 Årets julegurus er …</button>}
+          {ferdig && !gurus && people.length > 0 && <button className="btn gold guru-knapp guru-knapp-hoyre" data-testid="guru-knapp" onClick={() => setGurus(true)}>🎓 Beste smaksdommer er …</button>}
           {people.length === 0 && offices.length > 0 && (<><h2>Kontorene</h2>{offices.map((o) => <p key={o.office_id} className="skjerm-label" style={{ margin: '2px 0' }} data-testid="skjerm-kontor"><strong>{o.name}</strong>{' '}{o.participants > 0 ? `snitt ${formatScore(o.avg_score, 2)} · ${formatPercent(o.hit_rate)} riktige` : 'ingen svar'}</p>)}</>)}
         </div>}
       </div>

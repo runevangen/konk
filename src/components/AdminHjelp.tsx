@@ -28,7 +28,7 @@ const DELER: Del[] = [
           <li><strong>Status:</strong> <em>Utkast</em> (ingen ser den) → <em>Åpen</em> (deltakerne kan svare) → <em>Avsluttet</em> (resultatene vises). Start som utkast mens du legger inn glass.</li>
           <li><strong>Live tavle</strong> på eller av. På: deltakerne ser snitt per glass underveis. Tips: slå den av hvis du ikke vil at tavlen skal påvirke stemmene.</li>
           <li><strong>«Vis navn på enhet på live tavlen»</strong> røper fasiten for dem som ikke er ferdige. Bruk den bare når alle har smakt ferdig.</li>
-          <li><strong>Admin → Glass og fasit:</strong> velg konkurransen, og legg inn glassene (du kan lime inn en hel liste, én per linje). Sett <strong>fasit</strong> per glass, altså hva det egentlig er. «Skjul fasit» skjuler den på skjermen din mens du jobber foran andre.</li>
+          <li><strong>Admin → Glass og fasit:</strong> velg konkurransen, og legg inn glassene (du kan lime inn en hel liste, én per linje). Sletter du et glass, nummereres de som er igjen om til 1, 2, 3 … uten hull. Sett <strong>fasit</strong> per glass, altså hva det egentlig er. «Skjul fasit» skjuler den på skjermen din mens du jobber foran andre.</li>
           <li><strong>Admin → Gjetteliste:</strong> valgene deltakerne gjetter blant. Legg gjerne inn noen ekstra alternativer som ikke er riktige. Skrivefeil rettes med ✏️ Endre; fasiten og gjetningene følger med det nye navnet.</li>
           <li><strong>Sett status til Åpen</strong> (Admin → Konkurranser → Rediger) når du er klar.</li>
         </ol>
@@ -92,9 +92,11 @@ const DELER: Del[] = [
         </ul>
         <h3>Når konkurransen er avsluttet</h3>
         <ul>
-          <li>Skjermen starter på «Nå avslører vi resultatet». Trykk <strong>Neste ▶</strong> (eller → / mellomrom) for å avsløre glassene <strong>fra siste til første plass</strong>, med fasit, snitt, kontorene, smak og dagens sitat. ◀ går tilbake.</li>
-          <li>Har flere glass samme snitt, står det «Delt 2. plass» med hvem det deles med.</li>
-          <li>Til slutt kommer en oppsummering: <strong>Rangering</strong> (eller «Topp 10» når det er flere enn ti glass), kontorene, beste gjettere og en rullende rekke med kommentarer. Trykk på en rad for detaljer.</li>
+          <li>Skjermen starter på «Nå avslører vi resultatet». Trykk <strong>Neste ▶</strong> (eller → / mellomrom) én gang. ◀ går tilbake.</li>
+          <li><strong>Rangeringen</strong> bygges opp nedenfra: siste plass kommer først og blir liggende, så legges ett og ett glass over, helt til vinneren står øverst. Har flere glass samme snitt, står det «delt 2. plass».</li>
+          <li>Når rangeringen er ferdig, kommer knappen <strong>«🎓 Beste smaksdommer er …»</strong> øverst til høyre. Den viser de tre som har gjettet flest riktige (delt plass tas med), bygget opp nedenfra.</li>
+          <li>Når de tre er inne, kommer knappen <strong>«🎯 Hvem tippet best av kontorene?»</strong>. Den viser prosent riktige per kontor, med snitt, og 👑 på kontoret som traff best. Knappene gir deg en pause å bygge spenning i.</li>
+          <li>Trykk på et glass i rangeringen for detaljer (fordeling, gjetninger, smak og kommentarer). Kommentarene ruller nederst til du trykker på smaksdommer-knappen.</li>
         </ul>
         <p className="soft">Kommentarer og dagens sitat vises først når konkurransen er avsluttet, med mindre du selv trykker «Vis for alle» i panelet.</p>
       </>
