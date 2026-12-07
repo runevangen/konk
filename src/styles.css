@@ -447,14 +447,6 @@ table.t th, table.t td { text-align: left; padding: 8px 6px; border-bottom: 1px 
 .skjerm [data-testid="skjerm-oppsummering"] .delt-merke { font-size: .62em; }
 .guru-knapp { margin-top: 12px; font-size: 1.1em; }
 .skjerm [data-testid="skjerm-gurus"] .rank-list.compact .rank-row { font-size: 1.2em; padding-top: 3px; padding-bottom: 3px; }
-/* Topp 3 glass per kontor, rett under listene */
-.skjerm-kontorer { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 8px; }
-.skjerm-kontor-kort { flex: 1 1 260px; min-width: 0; }
-.skjerm-kontor-kort h3 { margin: 0 0 2px; font-size: 1.05em; }
-.skjerm-kontor-kort ol { list-style: none; margin: 0; padding: 0; font-size: .85em; }
-.skjerm-kontor-kort li { display: flex; align-items: center; gap: 8px; padding: 1px 0; }
-.skjerm-kontor-kort li .soft { margin-left: auto; }
-.skjerm-kontor-kort .skjerm-rank { margin-right: 0; font-size: .8em; }
 /* Julegurus: topp 3 til høyre for scorene, med prosent riktige under */
 .skjerm-guruer { list-style: none; margin: 4px 0 0; padding: 0; }
 .skjerm-guru { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,.08); border-radius: 12px; padding: 8px 14px; margin: 6px 0; font-size: 1.3em; }
