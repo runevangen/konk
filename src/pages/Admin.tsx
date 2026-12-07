@@ -2,7 +2,7 @@ import { AdminHjelp } from '../components/AdminHjelp'
 import { KodeRad } from '../components/KodeRad'
 import { useEffect, useState, type FormEvent } from 'react'
 import {
-  addOption, deleteAllAnswers, deleteEntry, deleteUserAnswers, listCompetitionEntries, deleteOption, listAllFeedback, listCommentEntries, listCompetitions, listItems, listOffices,
+  addOption, deleteAllAnswers, deleteEntry, deleteUserAnswers, listCompetitionEntries, deleteOption, renameOption, listAllFeedback, listCommentEntries, listCompetitions, listItems, listOffices,
   listOptions, listProfiles, saveCompetition, setEntryFeatured, setEntryHidden, setFeedbackHidden,
 } from '../api/data'
 import { adminDeleteUser, adminResetPin, adminSetPin, errorMessage } from '../api/functions'
@@ -148,6 +148,7 @@ function OptionsTab({ comp }: { comp: Competition }) {
   const opts = useAsync(() => listOptions(comp.id), [comp.id])
   const { err, run } = useAction()
   const [label, setLabel] = useState('')
+  const [edit, setEdit] = useState<{ id: string; label: string } | null>(null)
   return (
     <>
       {err && <div className="on-bg-error" role="alert">{err}</div>}
@@ -155,10 +156,22 @@ function OptionsTab({ comp }: { comp: Competition }) {
         <h2>Gjetteliste</h2>
         {opts.data?.length === 0 && <p className="soft">Ingen alternativer ennå.</p>}
         {opts.data?.map((o) => (
-          <div className="row between" key={o.id} style={{ padding: '6px 0', borderBottom: '1px solid var(--border)' }}>
-            <span>{o.label}</span>
-            <button className="btn ghost small" aria-label={`Slett ${o.label}`} onClick={() => run(async () => { await deleteOption(o.id); await opts.reload() })}>Slett</button>
-          </div>
+          edit?.id === o.id ? (
+            <form className="row" key={o.id} style={{ padding: '6px 0', borderBottom: '1px solid var(--border)', gap: 8 }}
+              onSubmit={(e) => { e.preventDefault(); void run(async () => { await renameOption(o.id, edit.label.trim()); setEdit(null); await opts.reload() }) }}>
+              <input type="text" aria-label={`Nytt navn for ${o.label}`} value={edit.label} autoFocus onChange={(e) => setEdit({ id: o.id, label: e.target.value })} style={{ flex: 1 }} />
+              <button className="btn green small" disabled={!edit.label.trim()}>Lagre</button>
+              <button type="button" className="btn ghost small" onClick={() => setEdit(null)}>Avbryt</button>
+            </form>
+          ) : (
+            <div className="row between" key={o.id} style={{ padding: '6px 0', borderBottom: '1px solid var(--border)' }}>
+              <span>{o.label}</span>
+              <span className="row" style={{ gap: 6 }}>
+                <button className="btn ghost small" aria-label={`Endre ${o.label}`} onClick={() => setEdit({ id: o.id, label: o.label })}>✏️ Endre</button>
+                <button className="btn ghost small" aria-label={`Slett ${o.label}`} onClick={() => run(async () => { await deleteOption(o.id); await opts.reload() })}>Slett</button>
+              </span>
+            </div>
+          )
         ))}
         <form onSubmit={(e) => { e.preventDefault(); void run(async () => { await addOption(comp.id, label.trim()); setLabel(''); await opts.reload() }) }} style={{ marginTop: 14 }}>
           <label className="field">Nytt alternativ<input type="text" value={label} onChange={(e) => setLabel(e.target.value)} /></label>

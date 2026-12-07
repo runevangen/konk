@@ -137,6 +137,7 @@ function makeBackend(state) {
       }
       if (p.endsWith('/rest/v1/konk_guess_options')) {
         if (m === 'GET') return json(G.options)
+        if (m === 'PATCH') { const id = (q.get('id') || '').replace('eq.', ''); const o = G.options.find((x) => x.id === id); Object.assign(o, req.postDataJSON()); G.ops.push(['opt~', id, o.label]); return json([o]) }
         if (m === 'POST') { const b = req.postDataJSON(); const row = { id: 'no' + (G.options.length + 1), competition_id: 'c1', ...b }; G.options.push(row); G.ops.push(['opt+', b.label]); return json([row], 201) }
       }
     }
@@ -842,6 +843,13 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name + '.p
     await page.getByRole('heading', { name: /Glass og fasit \(2\)/ }).waitFor()
     await page.waitForFunction(() => document.querySelector('[aria-label="Slett glass 2"]') && !document.querySelector('[aria-label="Slett glass 3"]'))
     assert.deepStrictEqual(G.items.map((i) => i.position).sort(), [1, 2], 'glassene nummereres om uten hull etter sletting')
+    // gjettelisten kan rettes: skrivefeil i et brusnavn
+    await page.getByRole('tab', { name: 'Gjetteliste' }).click()
+    await page.getByRole('button', { name: 'Endre Nytt Brus' }).click()
+    await page.getByLabel('Nytt navn for Nytt Brus').fill('Nytt Brus Zero')
+    await page.getByRole('button', { name: 'Lagre', exact: true }).click()
+    await page.getByText('Nytt Brus Zero').waitFor()
+    assert.ok(G.ops.some((o) => o[0] === 'opt~' && o[2] === 'Nytt Brus Zero'), 'brusnavnet er rettet i databasen')
     ok('admin: glass og fasit som tabell: lagre alle, skjul fasit, fasitliste, lim inn liste og slett')
     await ctx.close()
   }

@@ -29,7 +29,7 @@ const DELER: Del[] = [
           <li><strong>Live tavle</strong> på eller av. På: deltakerne ser snitt per glass underveis. Tips: slå den av hvis du ikke vil at tavlen skal påvirke stemmene.</li>
           <li><strong>«Vis navn på enhet på live tavlen»</strong> røper fasiten for dem som ikke er ferdige. Bruk den bare når alle har smakt ferdig.</li>
           <li><strong>Admin → Glass og fasit:</strong> velg konkurransen, og legg inn glassene (du kan lime inn en hel liste, én per linje). Sett <strong>fasit</strong> per glass, altså hva det egentlig er. «Skjul fasit» skjuler den på skjermen din mens du jobber foran andre.</li>
-          <li><strong>Admin → Gjetteliste:</strong> valgene deltakerne gjetter blant. Legg gjerne inn noen ekstra alternativer som ikke er riktige.</li>
+          <li><strong>Admin → Gjetteliste:</strong> valgene deltakerne gjetter blant. Legg gjerne inn noen ekstra alternativer som ikke er riktige. Skrivefeil rettes med ✏️ Endre; fasiten og gjetningene følger med det nye navnet.</li>
           <li><strong>Sett status til Åpen</strong> (Admin → Konkurranser → Rediger) når du er klar.</li>
         </ol>
         <p className="soft">Redigerer du en konkurranse, åpnes skjemaet rett der kortet står. Det er lurt å teste hele opplegget først (se «Før kvelden»).</p>

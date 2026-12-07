@@ -139,6 +139,7 @@ export async function renumberItems(competitionId: Id) {
 export async function addOption(competition_id: Id, label: string) {
   check(await supabase.from('konk_guess_options').insert({ competition_id, label }))
 }
+export async function renameOption(id: Id, label: string) { check(await supabase.from('konk_guess_options').update({ label }).eq('id', id)) }
 export async function deleteOption(id: Id) { check(await supabase.from('konk_guess_options').delete().eq('id', id)) }
 export async function listAnswers(itemIds: Id[]) {
   if (!itemIds.length) return [] as { item_id: Id; correct_option_id: Id }[]
