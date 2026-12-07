@@ -278,7 +278,6 @@ function Summary({ results, ranked, board, sel, onSel, panelFor }: { results: Re
     const t = setTimeout(() => setVist((v) => v + 1), vist === 0 ? 600 : 1100)
     return () => clearTimeout(t)
   }, [vist, topp.length])
-  const synlige = topp.slice(topp.length - vist)
   return (
     <div data-testid="skjerm-oppsummering">
       <h1 style={{ margin: '0 0 6px' }}>Resultat 🎉</h1>
@@ -286,7 +285,9 @@ function Summary({ results, ranked, board, sel, onSel, panelFor }: { results: Re
         <div>
           <h2>{toppTittel(ranked.length)}</h2>
           <ol className="rank-list compact" aria-label="Glass etter snitt">
-            {synlige.map(({ rank, row }) => (
+            {topp.map(({ rank, row }, idx) => idx < topp.length - vist ? (
+              <li key={row.item_id} aria-hidden="true" className="rank-row big" style={{ visibility: 'hidden' }}><span className="rank-n">·</span><span className="rank-name">·</span></li>
+            ) : (
               <li key={row.item_id} className={`rank-row big klikkbar-rad ${sel === row.item_id ? 'valgt' : ''}`} data-testid="skjerm-topp" style={{ animation: 'skjerm-inn .5s ease-out' }} role="button" tabIndex={0} aria-pressed={sel === row.item_id}
                 onClick={() => onSel(sel === row.item_id ? null : row.item_id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onSel(sel === row.item_id ? null : row.item_id) } }}>
                 <span className="rank-n">{placeLabel(rank)}</span>
