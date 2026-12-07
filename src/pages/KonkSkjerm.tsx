@@ -250,6 +250,9 @@ function GuruListe({ people, offices }: { people: { rank: number; row: { name: s
   const vist = useOppbygging(people.length, true)
   const medalje = (r: number) => (r === 1 ? '🥇' : r === 2 ? '🥈' : '🥉')
   const best = Math.max(...offices.map((o) => o.hit_rate ?? -1))
+  const ok = offices.filter((o) => o.hit_rate != null).sort((a, b) => (b.hit_rate as number) - (a.hit_rate as number))   // best øverst, bygges opp nedenfra
+  const [prosent, setProsent] = useState(false)
+  const synlig = useOppbygging(ok.length, prosent)
   return (
     <div data-testid="skjerm-gurus">
       <h2>🎓 Årets julegurus <span className="skjerm-label" style={{ fontSize: '.6em' }}>– flest riktige gjetninger</span></h2>
@@ -266,11 +269,16 @@ function GuruListe({ people, offices }: { people: { rank: number; row: { name: s
           </li>
         ))}
       </ol>
-      {vist >= people.length && offices.some((o) => o.hit_rate != null) && (
-        <div className="skjerm-prosent" data-testid="skjerm-prosent" style={{ animation: 'skjerm-inn .5s ease-out' }}>
+      {vist >= people.length && !prosent && ok.length > 0 && (
+        <button className="btn gold guru-knapp" data-testid="prosent-knapp" onClick={() => setProsent(true)}>🎯 Hvem tippet best av kontorene?</button>
+      )}
+      {prosent && (
+        <div className="skjerm-prosent" data-testid="skjerm-prosent">
           <strong>🎯 Flest riktige i prosent</strong>
-          {offices.filter((o) => o.hit_rate != null).map((o) => (
-            <div key={o.office_id} data-testid="skjerm-prosent-kontor">
+          {ok.map((o, idx) => idx < ok.length - synlig ? (
+            <div key={o.office_id} aria-hidden="true" style={{ visibility: 'hidden' }}><div className="skjerm-prosent-rad">·</div><div className="skjerm-bar-track" /></div>
+          ) : (
+            <div key={o.office_id} data-testid="skjerm-prosent-kontor" style={{ animation: 'skjerm-inn .5s ease-out' }}>
               <div className="skjerm-prosent-rad"><span><strong>{o.name}</strong> {formatPercent(o.hit_rate)}{o.hit_rate === best && ' 👑'} <span className="soft small">· snitt {formatScore(o.avg_score, 2)}</span></span></div>
               <div className="skjerm-bar-track"><i style={{ width: `${Math.round((o.hit_rate ?? 0) * 100)}%`, opacity: o.hit_rate === best ? 1 : .6 }} /></div>
             </div>
