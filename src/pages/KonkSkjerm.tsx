@@ -228,7 +228,7 @@ function useOppbygging(n: number, på: boolean) {
 }
 
 // «Årets julegurus»: de som gjettet flest riktige, presentert nedenfra og opp som rangeringen
-function GuruListe({ people, onTilbake }: { people: { rank: number; row: { name: string; office_name: string; hits: number; guesses: number } }[]; onTilbake: () => void }) {
+function GuruListe({ people }: { people: { rank: number; row: { name: string; office_name: string; hits: number; guesses: number } }[] }) {
   const vist = useOppbygging(people.length, true)
   return (
     <div data-testid="skjerm-gurus">
@@ -244,7 +244,6 @@ function GuruListe({ people, onTilbake }: { people: { rank: number; row: { name:
           </li>
         ))}
       </ol>
-      <button className="btn ghost-light small" onClick={onTilbake} data-testid="guru-tilbake">◀ Tilbake til rangeringen</button>
     </div>
   )
 }
@@ -273,7 +272,7 @@ function Summary({ results, ranked, board, sel, onSel, panelFor }: { results: Re
     <div data-testid="skjerm-oppsummering">
       <h1 style={{ margin: '0 0 6px' }}>Resultat 🎉</h1>
       <div className="skjerm-bunn">
-        {gurus ? <GuruListe people={people} onTilbake={() => setGurus(false)} /> : (
+        {(
         <div>
           <h2>{toppTittel(ranked.length)}</h2>
           <ol className="rank-list compact" aria-label="Glass etter snitt">
@@ -288,14 +287,15 @@ function Summary({ results, ranked, board, sel, onSel, panelFor }: { results: Re
               </li>
             ))}
           </ol>
-          {ferdig && people.length > 0 && <button className="btn gold guru-knapp" data-testid="guru-knapp" onClick={() => setGurus(true)}>🎓 Årets julegurus er …</button>}
+          {ferdig && !gurus && people.length > 0 && <button className="btn gold guru-knapp" data-testid="guru-knapp" onClick={() => setGurus(true)}>🎓 Årets julegurus er …</button>}
         </div>
         )}
         {sel && (() => {
           const hit = ranked.find((r) => r.row.item_id === sel)
           return hit ? panelFor(sel, { delt: ranked.filter((x) => x.rank === hit.rank).length > 1, position: hit.row.position, label: hit.row.correct_label, rank: hit.rank, avg: hit.row.avg_score, n: hit.row.n, hitRate: hit.row.hit_rate, byOffice: hit.row.by_office }) : null
         })()}
-        {!sel && <div>
+        {!sel && gurus && <GuruListe people={people} />}
+        {!sel && !gurus && <div>
           {offices.length > 0 && (<><h2>Kontorene</h2>{offices.map((o) => <p key={o.office_id} className="skjerm-label" style={{ margin: '2px 0' }} data-testid="skjerm-kontor"><strong>{o.name}</strong>{' '}{o.participants > 0 ? `snitt ${formatScore(o.avg_score, 2)} · ${formatPercent(o.hit_rate)} riktige` : 'ingen svar'}</p>)}</>)}
         </div>}
       </div>
