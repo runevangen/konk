@@ -316,6 +316,23 @@ function Summary({ results, ranked, gurus: people, sel, onSel, panelFor }: { res
           {offices.length > 0 && (<><h2>Kontorene</h2>{offices.map((o) => <p key={o.office_id} className="skjerm-label" style={{ margin: '2px 0' }} data-testid="skjerm-kontor"><strong>{o.name}</strong>{' '}{o.participants > 0 ? `snitt ${formatScore(o.avg_score, 2)} · ${formatPercent(o.hit_rate)} riktige` : 'ingen svar'}</p>)}</>)}
         </div>}
       </div>
+      {ferdig && !sel && offices.length > 0 && (
+        <div className="skjerm-kontorer" data-testid="skjerm-topp3-kontor">
+          {offices.map((o) => {
+            const best = results.items.map((i) => ({ i, b: i.by_office.find((x) => String(x.office_id) === String(o.office_id)) })).filter((x) => x.b && x.b.avg_score != null)
+              .sort((a, b) => (b.b!.avg_score as number) - (a.b!.avg_score as number)).slice(0, 3)
+            const bestHit = o.hit_rate != null && o.hit_rate === Math.max(...offices.map((x) => x.hit_rate ?? -1))
+            return (
+              <div key={o.office_id} className="skjerm-kontor-kort" data-testid="skjerm-kontor-topp">
+                <h3>{o.name}{bestHit && <span className="delt-merke" data-testid="traff-best">🎯 traff best · {formatPercent(o.hit_rate)}</span>}</h3>
+                {best.length === 0 ? <p className="skjerm-label">Ingen svar ennå</p> : (
+                  <ol>{best.map(({ i, b }, k) => <li key={i.item_id}><span className="skjerm-rank">{k + 1}</span><strong>{i.correct_label ?? `Glass ${i.position}`}</strong><span className="soft small">{formatScore(b!.avg_score, 2)}</span></li>)}</ol>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
       {q && !sel && (
         <blockquote className="quote skjerm-sitat" key={qi} data-testid="skjerm-kommentar">«{q.comment}»
           <div className="who">{q.featured ? '⭐ Dagens sitat · ' : ''}{q.display_name ?? 'Anonym'} · {q.office_name}</div>
