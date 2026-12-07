@@ -455,3 +455,11 @@ table.t th, table.t td { text-align: left; padding: 8px 6px; border-bottom: 1px 
 .skjerm-kontor-kort li { display: flex; align-items: center; gap: 8px; padding: 1px 0; }
 .skjerm-kontor-kort li .soft { margin-left: auto; }
 .skjerm-kontor-kort .skjerm-rank { margin-right: 0; font-size: .8em; }
+/* Julegurus: topp 3 til høyre for scorene, med prosent riktige under */
+.skjerm-guruer { list-style: none; margin: 4px 0 0; padding: 0; }
+.skjerm-guru { display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,.08); border-radius: 12px; padding: 8px 14px; margin: 6px 0; font-size: 1.3em; }
+.skjerm-guru.forst { background: rgba(232,184,74,.2); border: 2px solid var(--gold, #e8b84a); }
+.skjerm-guru .skjerm-medalje { font-size: 1.4em; }
+.skjerm-guru-tall { margin-left: auto; font-weight: 700; color: var(--gold, #e8b84a); }
+.skjerm-prosent { background: rgba(255,255,255,.08); border-radius: 12px; padding: 10px 14px; margin-top: 12px; }
+.skjerm-prosent .skjerm-bar-track { height: 14px; margin: 3px 0 8px; }
