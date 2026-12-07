@@ -89,7 +89,7 @@ export default function KonkSkjerm() {
       const p = prof.get(uid)
       return { name: !p || p.anonymous ? 'Anonym' : p.display_name, office_name: (board?.offices.find((o) => String(o.office_id) === String(p?.office_id))?.name ?? results?.offices.find((o) => String(o.office_id) === String(p?.office_id))?.name) ?? '', hits: v.hits, guesses: v.guesses }
     }).filter((r) => r.hits > 0).sort((a, b) => b.hits - a.hits || a.guesses - b.guesses)
-    return rankBy(rows, (r) => r.hits).slice(0, 10)
+    return rankBy(rows, (r) => r.hits).filter((r) => r.rank <= 3).slice(0, 5)        // topp 3 (delt plass tas med)
   }, [admin, results, board])
   const lastStep = 1                                                        // start, så oppsummeringen som bygger seg opp fra siste plass
 
@@ -246,22 +246,37 @@ function useOppbygging(n: number, på: boolean) {
 }
 
 // «Årets julegurus»: de som gjettet flest riktige, presentert nedenfra og opp som rangeringen
-function GuruListe({ people }: { people: { rank: number; row: { name: string; office_name: string; hits: number; guesses: number } }[] }) {
+function GuruListe({ people, offices }: { people: { rank: number; row: { name: string; office_name: string; hits: number; guesses: number } }[]; offices: Results['offices'] }) {
   const vist = useOppbygging(people.length, true)
+  const medalje = (r: number) => (r === 1 ? '🥇' : r === 2 ? '🥈' : '🥉')
+  const best = Math.max(...offices.map((o) => o.hit_rate ?? -1))
   return (
     <div data-testid="skjerm-gurus">
-      <h2>🎓 Årets julegurus</h2>
-      <ol className="rank-list compact" aria-label="Flest riktige gjetninger" data-testid="skjerm-gjettere">
+      <h2>🎓 Årets julegurus <span className="skjerm-label" style={{ fontSize: '.6em' }}>– flest riktige gjetninger</span></h2>
+      <ol className="skjerm-guruer" aria-label="Flest riktige gjetninger" data-testid="skjerm-gjettere">
         {people.map(({ rank, row }, idx) => idx < people.length - vist ? (
-          <li key={idx} aria-hidden="true" className="rank-row big" style={{ visibility: 'hidden' }}><span className="rank-n">·</span><span className="rank-name">·</span></li>
+          <li key={idx} aria-hidden="true" className="skjerm-guru" style={{ visibility: 'hidden' }}>·</li>
         ) : (
-          <li key={idx} className="rank-row big" data-testid="skjerm-guru" style={{ animation: 'skjerm-inn .5s ease-out' }}>
-            <span className="rank-n">{placeLabel(rank)}</span>
-            <span className="rank-name"><strong>{row.name}</strong> <span className="soft small">· {row.office_name}</span>{people.filter((x) => x.rank === rank).length > 1 && <span className="delt-merke">delt {rank}. plass</span>}</span>
-            <span className="rank-pts"><strong>{row.hits}</strong> <span className="soft small">av {row.guesses}</span></span>
+          <li key={idx} className={`skjerm-guru ${rank === 1 ? 'forst' : ''}`} data-testid="skjerm-guru" style={{ animation: 'skjerm-inn .5s ease-out' }}>
+            <span className="skjerm-medalje">{medalje(rank)}</span>
+            <strong>{row.name}</strong>
+            <span className="soft small">{row.office_name}</span>
+            {people.filter((x) => x.rank === rank).length > 1 && <span className="delt-merke">delt {rank}. plass</span>}
+            <span className="skjerm-guru-tall">{row.hits} av {row.guesses}</span>
           </li>
         ))}
       </ol>
+      {vist >= people.length && offices.some((o) => o.hit_rate != null) && (
+        <div className="skjerm-prosent" data-testid="skjerm-prosent" style={{ animation: 'skjerm-inn .5s ease-out' }}>
+          <strong>🎯 Flest riktige i prosent</strong>
+          {offices.filter((o) => o.hit_rate != null).map((o) => (
+            <div key={o.office_id} data-testid="skjerm-prosent-kontor">
+              <div className="skjerm-prosent-rad"><span><strong>{o.name}</strong> {formatPercent(o.hit_rate)}{o.hit_rate === best && ' 👑'}</span></div>
+              <div className="skjerm-bar-track"><i style={{ width: `${Math.round((o.hit_rate ?? 0) * 100)}%`, opacity: o.hit_rate === best ? 1 : .6 }} /></div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   )
 }
@@ -311,7 +326,7 @@ function Summary({ results, ranked, gurus: people, sel, onSel, panelFor }: { res
           const hit = ranked.find((r) => r.row.item_id === sel)
           return hit ? panelFor(sel, { delt: ranked.filter((x) => x.rank === hit.rank).length > 1, position: hit.row.position, label: hit.row.correct_label, rank: hit.rank, avg: hit.row.avg_score, n: hit.row.n, hitRate: hit.row.hit_rate, byOffice: hit.row.by_office }) : null
         })()}
-        {!sel && gurus && <GuruListe people={people} />}
+        {!sel && gurus && <GuruListe people={people} offices={offices} />}
         {!sel && !gurus && <div>
           {offices.length > 0 && (<><h2>Kontorene</h2>{offices.map((o) => <p key={o.office_id} className="skjerm-label" style={{ margin: '2px 0' }} data-testid="skjerm-kontor"><strong>{o.name}</strong>{' '}{o.participants > 0 ? `snitt ${formatScore(o.avg_score, 2)} · ${formatPercent(o.hit_rate)} riktige` : 'ingen svar'}</p>)}</>)}
         </div>}
@@ -333,7 +348,7 @@ function Summary({ results, ranked, gurus: people, sel, onSel, panelFor }: { res
           })}
         </div>
       )}
-      {q && !sel && (
+      {q && !sel && !gurus && (
         <blockquote className="quote skjerm-sitat" key={qi} data-testid="skjerm-kommentar">«{q.comment}»
           <div className="who">{q.featured ? '⭐ Dagens sitat · ' : ''}{q.display_name ?? 'Anonym'} · {q.office_name}</div>
         </blockquote>
