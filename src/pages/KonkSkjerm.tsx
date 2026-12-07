@@ -218,7 +218,13 @@ export default function KonkSkjerm() {
   }
   if (step <= total) {
     const { rank, row } = reveal[step - 1]
-    return wrap(<><RevealGlass rank={rank} row={row} comments={results.comments} isWinner={rank === 1} delt={ranked.filter((x) => x.rank === rank && x.row.item_id !== row.item_id).map((x) => x.row)} />{controls}</>)
+    const tidligere = reveal.slice(0, step - 1).reverse()              // nyeste øverst; de som alt er avslørt blir liggende
+    return wrap(<><RevealGlass rank={rank} row={row} comments={results.comments} isWinner={rank === 1} delt={ranked.filter((x) => x.rank === rank && x.row.item_id !== row.item_id).map((x) => x.row)} />
+      {tidligere.length > 0 && (
+        <ol className="skjerm-tidligere" data-testid="skjerm-tidligere" aria-label="Allerede avslørt">
+          {tidligere.map((t) => <li key={t.row.item_id}><span className="skjerm-rank">{t.rank}</span><strong>{t.row.correct_label ?? `Glass ${t.row.position}`}</strong><span className="soft small">{formatScore(t.row.avg_score, 2)}</span></li>)}
+        </ol>
+      )}{controls}</>)
   }
   return wrap(<><Summary results={results} ranked={ranked} board={liveOff ? null : board} sel={sel} onSel={setSel} panelFor={panelFor} /> {controls}</>)
 }
