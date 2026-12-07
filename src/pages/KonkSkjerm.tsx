@@ -279,7 +279,7 @@ function GuruListe({ people, offices }: { people: { rank: number; row: { name: s
             <div key={o.office_id} aria-hidden="true" style={{ visibility: 'hidden' }}><div className="skjerm-prosent-rad">·</div><div className="skjerm-bar-track" /></div>
           ) : (
             <div key={o.office_id} data-testid="skjerm-prosent-kontor" style={{ animation: 'skjerm-inn .5s ease-out' }}>
-              <div className="skjerm-prosent-rad"><span><strong>{o.name}</strong> {formatPercent(o.hit_rate)}{o.hit_rate === best && ' 👑'} <span className="soft small">· snitt {formatScore(o.avg_score, 2)}</span></span></div>
+              <div className="skjerm-prosent-rad"><strong>{o.name}</strong><span className={`merke ${o.hit_rate === best ? 'gull' : ''}`}>{formatPercent(o.hit_rate)} riktige{o.hit_rate === best && ' 👑'}</span><span className="merke">⭐ snitt-score {formatScore(o.avg_score, 2)}</span></div>
               <div className="skjerm-bar-track"><i style={{ width: `${Math.round((o.hit_rate ?? 0) * 100)}%`, opacity: o.hit_rate === best ? 1 : .6 }} /></div>
             </div>
           ))}

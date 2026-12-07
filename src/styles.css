@@ -456,3 +456,6 @@ table.t th, table.t td { text-align: left; padding: 8px 6px; border-bottom: 1px 
 .skjerm-prosent { background: rgba(255,255,255,.08); border-radius: 12px; padding: 10px 14px; margin-top: 12px; }
 .skjerm-prosent .skjerm-bar-track { height: 14px; margin: 3px 0 8px; }
 .guru-knapp-hoyre { margin: 0 0 14px; font-size: 1.25em; padding: 14px 28px; }
+.skjerm-prosent-rad { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 1.1em; }
+.skjerm-prosent .merke { background: rgba(255,255,255,.12); border-radius: 999px; padding: 1px 12px; font-size: .75em; font-weight: 700; white-space: nowrap; }
+.skjerm-prosent .merke.gull { background: var(--gold, #e8b84a); color: #2a1d00; }
