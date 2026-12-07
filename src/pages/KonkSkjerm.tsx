@@ -319,7 +319,6 @@ function Summary({ results, ranked, gurus: people, sel, onSel, panelFor }: { res
               </li>
             ))}
           </ol>
-          {ferdig && !gurus && people.length > 0 && <button className="btn gold guru-knapp" data-testid="guru-knapp" onClick={() => setGurus(true)}>🎓 Årets julegurus er …</button>}
         </div>
         )}
         {sel && (() => {
@@ -328,6 +327,7 @@ function Summary({ results, ranked, gurus: people, sel, onSel, panelFor }: { res
         })()}
         {!sel && gurus && <GuruListe people={people} offices={offices} />}
         {!sel && !gurus && <div>
+          {ferdig && !gurus && people.length > 0 && <button className="btn gold guru-knapp guru-knapp-hoyre" data-testid="guru-knapp" onClick={() => setGurus(true)}>🎓 Årets julegurus er …</button>}
           {offices.length > 0 && (<><h2>Kontorene</h2>{offices.map((o) => <p key={o.office_id} className="skjerm-label" style={{ margin: '2px 0' }} data-testid="skjerm-kontor"><strong>{o.name}</strong>{' '}{o.participants > 0 ? `snitt ${formatScore(o.avg_score, 2)} · ${formatPercent(o.hit_rate)} riktige` : 'ingen svar'}</p>)}</>)}
         </div>}
       </div>
