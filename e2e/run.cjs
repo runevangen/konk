@@ -1435,7 +1435,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name + '.p
       await page.getByTestId('skjerm-prosent').waitFor({ timeout: 15000 })
       await page.getByTestId('skjerm-prosent-kontor').first().waitFor({ timeout: 15000 })
       await page.waitForFunction(() => document.querySelectorAll('[data-testid="skjerm-prosent-kontor"]').length >= 2, null, { timeout: 15000 })
-      assert.ok((await page.getByTestId('skjerm-guru').count()) <= 5, 'julegurus er en topp 3-liste')
+      assert.ok((await page.getByTestId('skjerm-guru').count()) <= 5, 'smaksdommerne er en topp 3-liste')
       assert.strictEqual(await page.getByTestId('skjerm-prosent-kontor').count() >= 1, true, 'prosent riktige per kontor står under gurusene')
       assert.ok(/👑/.test(await page.getByTestId('skjerm-prosent').innerText()), 'kontoret med høyest prosent har krone')
       await fit(page, 'julegurus')
@@ -1794,7 +1794,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name + '.p
     await page.getByTestId('hjelp-apne-alle').click()
     assert.strictEqual(await page.locator('.hjelp-del:not([open])').count(), 0)
     const tekst = await page.getByTestId('admin-hjelp').innerText()
-    for (const ord of ['romkode', 'Storskjerm', 'Dagens sitat', 'Nytt tema', 'Før kvelden', 'Krever kode', 'Start quizen', 'Vis koden i 10 min', 'annen enhet enn mobilen']) assert.ok(tekst.includes(ord) || tekst.toLowerCase().includes(ord.toLowerCase()), 'bruksanvisningen nevner ' + ord)
+    for (const ord of ['romkode', 'Storskjerm', 'Dagens sitat', 'Nytt tema', 'Før kvelden', 'Krever kode', 'Start quizen', 'Vis koden i 10 min', 'annen enhet enn mobilen', 'Beste smaksdommer', 'Hvem tippet best']) assert.ok(tekst.includes(ord) || tekst.toLowerCase().includes(ord.toLowerCase()), 'bruksanvisningen nevner ' + ord)
     // innholdsfortegnelsen åpner og går til delen
     await page.getByRole('button', { name: 'Lukk alle' }).click()
     await page.getByRole('link', { name: 'Før kvelden: sjekkliste' }).click()
