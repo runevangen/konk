@@ -6,9 +6,8 @@ import type { Competition, GuessOption, Item, LiveBoard, Profile, Results, Resul
 import { GlassPanel } from '../components/GlassPanel'
 import { Qr } from '../components/Qr'
 import { Loading } from '../components/ui'
-import { formatPercent, formatScore, plassTekst, pluralize, rankBy, scoreBarWidth, toppTittel } from '../lib/format'
+import { formatPercent, formatScore, pluralize, rankBy, scoreBarWidth, toppTittel } from '../lib/format'
 import { placeLabel } from '../lib/quiz'
-import { tasteProfile } from '../lib/validation'
 
 const POLL_MS = 4000
 /** Koden og QR-koden står på skjermen så lenge; så skjules de, så de ikke ligger fremme hele kvelden. Admin kan vise dem igjen. */
@@ -73,9 +72,8 @@ export default function KonkSkjerm() {
   }, [comp, closed])
 
   const ranked = useMemo(() => (results ? rankBy(results.items, (i) => i.avg_score) : []), [results])
-  const reveal = useMemo(() => [...ranked].reverse(), [ranked])           // siste plass først
-  const total = reveal.length
-  const lastStep = total + 1                                                // total glass + oppsummering
+  const total = ranked.length
+  const lastStep = 1                                                        // start, så oppsummeringen som bygger seg opp fra siste plass
 
   const next = useCallback(() => setStep((s) => Math.min(lastStep, s + 1)), [lastStep])
   const back = useCallback(() => setStep((s) => Math.max(0, s - 1)), [])
@@ -198,7 +196,7 @@ export default function KonkSkjerm() {
   const controls = (
     <div className="skjerm-kontroll">
       <button className="btn ghost small" onClick={back} disabled={step === 0} aria-label="Forrige">◀</button>
-      <span className="skjerm-label" style={{ margin: 0 }}>{step === 0 ? 'Klar' : step <= total ? `${step} av ${total}` : 'Oppsummering'}</span>
+      <span className="skjerm-label" style={{ margin: 0 }}>{step === 0 ? 'Klar' : 'Oppsummering'}</span>
       <button className="btn gold small" onClick={next} disabled={step === lastStep} data-testid="skjerm-neste">Neste ▶</button>
     </div>
   )
@@ -216,49 +214,7 @@ export default function KonkSkjerm() {
       </>,
     )
   }
-  if (step <= total) {
-    const { rank, row } = reveal[step - 1]
-    const tidligere = reveal.slice(0, step - 1).reverse()              // nyeste øverst; de som alt er avslørt blir liggende
-    return wrap(<><RevealGlass rank={rank} row={row} comments={results.comments} isWinner={rank === 1} delt={ranked.filter((x) => x.rank === rank && x.row.item_id !== row.item_id).map((x) => x.row)} />
-      {tidligere.length > 0 && (
-        <ol className="skjerm-tidligere" data-testid="skjerm-tidligere" aria-label="Allerede avslørt">
-          {tidligere.map((t) => <li key={t.row.item_id}><span className="skjerm-rank">{t.rank}</span><strong>{t.row.correct_label ?? `Glass ${t.row.position}`}</strong><span className="soft small">{formatScore(t.row.avg_score, 2)}</span></li>)}
-        </ol>
-      )}{controls}</>)
-  }
   return wrap(<><Summary results={results} ranked={ranked} board={liveOff ? null : board} sel={sel} onSel={setSel} panelFor={panelFor} /> {controls}</>)
-}
-
-function RevealGlass({ rank, row, comments, isWinner, delt }: { rank: number; row: ResultsItem; comments: Results['comments']; isWinner: boolean; delt: ResultsItem[] }) {
-  const mine = comments.filter((c) => c.item_id === row.item_id)
-  const quote = mine.find((c) => c.featured) ?? mine[0]
-  const taste = tasteProfile(row.tags, row.n).slice(0, 4)
-  return (
-    <div className="skjerm-reveal" key={row.item_id} data-testid="skjerm-avslort">
-      <p className="skjerm-label" data-testid="skjerm-plass">{isWinner ? `🏆 ${delt.length ? 'Delt førsteplass' : 'Vinneren'}` : plassTekst(rank, delt.length > 0)}</p>
-      {delt.length > 0 && <p className="skjerm-label" data-testid="skjerm-delt-med" style={{ marginTop: 0 }}>Sammen med {delt.map((d) => `${d.correct_label ?? `Glass ${d.position}`} (glass ${d.position})`).join(' og ')}</p>}
-      <div className="skjerm-reveal-hode">
-        <span className="skjerm-plass">{rank}</span>
-        <div>
-          <h1 style={{ margin: 0 }}>{row.correct_label ?? `Glass ${row.position}`}</h1>
-          <p className="skjerm-label" style={{ margin: 0 }}>Glass {row.position}</p>
-        </div>
-        <strong className="skjerm-poeng-stor">{formatScore(row.avg_score, 2)}</strong>
-      </div>
-      <div className="skjerm-bar-track" aria-hidden="true" style={{ height: 22 }}><i style={{ width: `${scoreBarWidth(row.avg_score)}%` }} /></div>
-      <div className="skjerm-fakta">
-        {row.by_office.map((o) => <span key={o.office_id}><strong>{o.name}</strong> {formatScore(o.avg_score, 2)}</span>)}
-        <span><strong>{formatPercent(row.hit_rate)}</strong> gjettet riktig</span>
-        <span>{pluralize(row.n, 'vurdering', 'vurderinger')}</span>
-      </div>
-      {taste.length > 0 && <div className="skjerm-fakta" data-testid="skjerm-smak">{taste.map((t) => <span key={t.tag} className="skjerm-chip">{t.tag} {t.count}</span>)}</div>}
-      {quote && (
-        <blockquote className="quote skjerm-sitat" data-testid="skjerm-sitat">«{quote.comment}»
-          <div className="who">{quote.featured ? '⭐ Dagens sitat · ' : ''}{quote.display_name ?? 'Anonym'} · {quote.office_name}</div>
-        </blockquote>
-      )}
-    </div>
-  )
 }
 
 type PanelBase = { delt?: boolean; position: number; label: string | null; rank: number | null; avg: number | null; n: number; hitRate: number | null; byOffice: { office_id: string | number; name: string; avg_score: number | null; n: number }[] }

@@ -1399,20 +1399,6 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name + '.p
       assert.strictEqual(await page.getByTestId('skjerm-sitat').count(), 0, 'ingenting er avslørt før admin trykker Neste')
       await fit(page, 'start')
       await page.getByTestId('skjerm-neste').click()
-      await page.getByTestId('skjerm-avslort').waitFor()
-      assert.ok(/Mineralvann/.test(await page.getByTestId('skjerm-avslort').innerText()) && /Plass 6/.test(await page.getByTestId('skjerm-avslort').innerText()), 'siste plass avsløres først')
-      await fit(page, 'første avsløring')
-      for (let k = 0; k < 4; k++) await page.keyboard.press('ArrowRight')            // piltast fungerer også
-      await page.getByText('Delt 2. plass').first().waitFor()
-      assert.ok(/Sammen med .*glass \d/.test(await page.getByTestId('skjerm-delt-med').innerText()), 'delt plass sier hvem den deles med')
-      await page.keyboard.press('ArrowRight')
-      await page.getByText('🏆 Vinneren').waitFor()
-      const vinner = await page.getByTestId('skjerm-avslort').innerText()
-      assert.ok(/Pepsi Jul/.test(vinner) && /8,40|8\.40/.test(vinner), 'vinneren er glass 3')
-      assert.ok(/Dagens sitat/.test(await page.getByTestId('skjerm-sitat').innerText()) && /Myk, krydret/.test(await page.getByTestId('skjerm-sitat').innerText()))
-      assert.ok(/Krydret/.test(await page.getByTestId('skjerm-smak').innerText()))
-      await fit(page, 'vinner'); await page.waitForTimeout(800); await shot(page, '44-konk-skjerm-vinner')
-      await page.getByTestId('skjerm-neste').click()
       await page.getByTestId('skjerm-oppsummering').waitFor()
       await page.getByTestId('skjerm-topp').first().waitFor()
       assert.ok((await page.getByTestId('skjerm-topp').count()) < 6, 'rangeringen bygges opp en og en, og starter med siste plass')
@@ -1426,7 +1412,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name + '.p
       await page.getByTestId('skjerm-gjettere').waitFor()
       await fit(page, 'oppsummering'); await shot(page, '45-konk-skjerm-oppsummering')
       await page.getByRole('button', { name: 'Forrige' }).click()
-      await page.getByText('🏆 Vinneren').waitFor()
+      await page.getByText('Nå avslører vi resultatet').waitFor()
       await ctx.close()
     }
     {
@@ -1556,7 +1542,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(SHOTS, name + '.p
       await login(page)
       await page.goto(BASE + '/k/julebrustest/skjerm')
       await page.getByText('Nå avslører vi resultatet').waitFor()
-      for (let k = 0; k < 7; k++) await page.keyboard.press('ArrowRight')
+      for (let k = 0; k < 1; k++) await page.keyboard.press('ArrowRight')
       await page.getByTestId('skjerm-oppsummering').waitFor()
       await page.waitForFunction(() => document.querySelectorAll('[data-testid="skjerm-topp"]').length === 6, null, { timeout: 15000 })
       await page.getByTestId('skjerm-topp').nth(1).click()                    // Glass 1 er nr. 2 i lista
